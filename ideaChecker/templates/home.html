@@ -1,0 +1,88 @@
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+    <title>ideaChecker or busy mind</title>
+</head>
+<body class="bg-black/95">
+  <div class="max-w-7xl mx-auto mt-10 px-4"> <!-- container اصلی -->
+
+    <header class="w-full h-20 bg-black flex justify-between items-center gap-4 rounded-xl p-4">
+      <h1 class="text-blue-500 font-black">ideachecker</h1>
+      <p class="text-white font-bold text-xs md:text-xl">check your idea with this platform</p>
+      <button class="bg-blue-500 rounded-xl text-white w-20 h-10">test it!</button>
+    </header>
+
+    <div class="flex flex-wrap justify-start items-center mt-25 gap-15">
+      <h1 class="text-white font-bold text-2xl">programer platform</h1>
+      
+    </div>
+    <div class="flex w-100 h-24 bg-black rounded-2xl justify-start mt-5">
+            <img class="w-24 h-24 rounded-2xl item-start "  src="{% static 'prof.png' %}">
+            <div class="flex items-center ml-4">
+            <h1 class="text-white !justify-center !items-center text-2xl font-bold">Amirali Damirchilo</h1>
+            </div>
+      </div>
+
+  </div>
+
+  <div class="max-w-7xl mx-auto mt-10 px-4">
+  <div class="flex flex-wrap justify-start items-center mt-25 gap-15">
+    <h1 class="text-white font-bold text-2xl">ideas</h1>
+  </div>
+    <div>
+        <input id="title" placeholder="title" class="w-100 h-10 rounded-xl mt-5 p-2 bg-black/80 border border-blue-500 text-white">
+        
+    </div>
+    <div>
+        <textarea  id="idea"  placeholder="Define your idea completely, including all conditions and details." class="w-100 h-50 rounded-xl mt-5 p-2 bg-black/80 text-left border border-blue-500 text-white"></textarea>
+    </div>
+    <div>
+        <button onclick="sendIdea()"  class="bg-blue-500 text-white w-20 h-10 mt-4 rounded-xl cursor-pointer">send</button>
+    </div>
+    <div class="gap-12">
+    <h1 class="text-white font-medium text-xl mt-15">result</h1>
+    <div class="w-110 h-auto bg-black border border-blue-500 mt-5 rounded-xl">
+        <pre id="result" class="text-white whitespace-pre-wrap font-normal">in this box show to you the result</pre>
+    </div>
+    </div>
+    </div>
+</body>
+<script>
+function sendIdea() {
+  const title = document.getElementById("title").value;
+  const idea = document.getElementById("idea").value;
+  const resultBox = document.getElementById("result");
+
+  if (!idea.trim()) {
+    resultBox.innerText = "Please enter your idea.";
+    return;
+  }
+
+  resultBox.innerText = "Analyzing...";
+
+  fetch("/ask-ai/", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      prompt: `Title: ${title}\n\nIdea: ${idea}`
+    })
+  })
+  .then(res => res.json())
+  .then(data => {
+    resultBox.innerText = data.answer;
+  })
+  .catch(err => {
+    resultBox.innerText = "Error connecting to AI.";
+    console.error(err);
+  });
+}
+</script>
+
+
+</html>
